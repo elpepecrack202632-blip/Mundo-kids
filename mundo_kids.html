@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6c5ce7">
+<title>Mundo Kids</title>
+<style>
+:root{--ink:#25234a;--purple:#6c5ce7;--pink:#ff78a8;--yellow:#ffd166;--mint:#70dfbd;--paper:#fffdf8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:linear-gradient(135deg,#dff7ff,#f8e8ff 55%,#fff3d8);min-height:100vh}
+header{padding:25px 16px 20px;text-align:center;background:linear-gradient(120deg,#6c5ce7,#9b6cff);color:white;border-radius:0 0 30px 30px;box-shadow:0 6px 18px #5140a533}
+.logo{font-size:clamp(2rem,8vw,3.4rem);font-weight:950;letter-spacing:-2px;margin:0;text-shadow:0 3px 0 #4939b6}
+header p{margin:6px 0 0;font-weight:600}
+main{max-width:1000px;margin:auto;padding:18px 14px 50px}
+.welcome{background:#ffffffd9;border:2px solid white;border-radius:22px;padding:16px;text-align:center;margin:0 auto 18px;box-shadow:0 5px 15px #5140a311}
+.welcome h2{margin:0 0 5px;font-size:1.35rem}
+.welcome p{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.tile{border:0;border-radius:20px;padding:16px 10px;min-height:118px;font:inherit;font-weight:850;color:var(--ink);background:white;box-shadow:0 5px 0 #25234a16;cursor:pointer;transition:transform .15s}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 #25234a16}
+.tile .emoji{display:block;font-size:2.35rem;margin-bottom:5px}
+.tile:nth-child(1){background:#fff0f5}.tile:nth-child(2){background:#fff6d9}.tile:nth-child(3){background:#e4fff5}.tile:nth-child(4){background:#e8f1ff}.tile:nth-child(5){background:#f0eaff}.tile:nth-child(6){background:#ffeddf}
+.panel{display:none;background:white;border-radius:24px;padding:18px;margin-top:18px;box-shadow:0 7px 20px #5140a31a}
+.panel.active{display:block}
+.panel h2{margin:0 0 12px;font-size:1.5rem}
+.back{border:0;background:#eeeaff;color:#5140b8;border-radius:12px;padding:10px 14px;font-weight:800;font-size:1rem;margin-bottom:14px}
+.action{border:0;background:var(--purple);color:white;border-radius:13px;padding:12px 16px;font-weight:850;font-size:1rem;margin:6px 4px 4px 0;cursor:pointer}
+.choice{display:block;width:100%;text-align:left;background:#f3f1ff;color:var(--ink);border:2px solid transparent;border-radius:13px;padding:12px;margin:8px 0;font:inherit;font-weight:750}
+.choice:focus,.action:focus,.tile:focus{outline:3px solid var(--yellow);outline-offset:2px}
+.result{font-weight:800;min-height:28px;margin:10px 0}
+.fact{background:#eafff6;border-radius:15px;padding:14px;margin:10px 0}
+canvas{width:100%;height:220px;border:3px dashed #b9acef;border-radius:16px;touch-action:none;background:white}
+.colors{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.color{width:34px;height:34px;border:3px solid white;outline:1px solid #aaa;border-radius:50%;cursor:pointer}
+footer{text-align:center;color:#625f82;font-size:.9rem;padding:20px}
+.small{font-size:.9rem;color:#615e7e}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="logo">🌈 MUNDO KIDS</h1>
+  <p>¡Un mundo para jugar, imaginar y descubrir!</p>
+</header>
+<main>
+  <section class="welcome">
+    <h2>¡Hola, explorador! 👋</h2>
+    <p>Elegí una aventura. No necesitás registrarte ni compartir datos personales.</p>
+  </section>
+
+  <section id="home" class="grid" aria-label="Actividades">
+    <button class="tile" onclick="show('game')"><span class="emoji">🎮</span>Mini juego</button>
+    <button class="tile" onclick="show('quiz')"><span class="emoji">🧠</span>Adivinanzas</button>
+    <button class="tile" onclick="show('animals')"><span class="emoji">🐾</span>Mundo animal</button>
+    <button class="tile" onclick="show('draw')"><span class="emoji">🎨</span>Dibujar</button>
+    <button class="tile" onclick="show('story')"><span class="emoji">📚</span>Cuentito</button>
+    <button class="tile" onclick="show('medals')"><span class="emoji">🏅</span>Mis medallas</button>
+  </section>
+
+  <section id="game" class="panel">
+    <button class="back" onclick="home()">← Volver</button>
+    <h2>⭐ Atrapa el número</h2>
+    <p>¿Podés encontrar el número secreto entre 1 y 5?</p>
+    <div id="numberChoices"></div>
+    <p id="gameResult" class="result" aria-live="polite"></p>
+    <button class="action" onclick="newNumber()">Jugar otra vez</button>
+  </section>
+
+  <section id="quiz" class="panel">
+    <button class="back" onclick="home()">← Volver</button>
+    <h2>🧠 Adivinanzas</h2>
+    <p id="riddle"></p>
+    <div id="answers"></div>
+    <p id="quizResult" class="result" aria-live="polite"></p>
+    <button class="action" onclick="nextRiddle()">Otra adivinanza</button>
+  </section>
+
+  <section id="animals" class="panel">
+    <button class="back" onclick="home()">← Volver</button>
+    <h2>🐾 Mundo animal</h2>
+    <div class="fact"><h3>🐙 El pulpo</h3><p>Tiene tres corazones y puede cambiar el color de su piel para camuflarse.</p></div>
+    <div class="fact"><h3>🦒 La jirafa</h3><p>Su cuello largo le ayuda a alcanzar hojas que están muy altas.</p></div>
+    <div class="fact"><h3>🐧 El pingüino</h3><p>Es un ave que no vuela, pero es excelente nadadora.</p></div>
+    <div class="fact"><h3>🐝 La abeja</h3><p>Ayuda a muchas plantas a producir frutos y semillas al transportar polen.</p></div>
+    <div class="fact"><h3>🐬 El delfín</h3><p>Usa sonidos para comunicarse y orientarse bajo el agua.</p></div>
+  </section>
+
+  <section id="draw" class="panel">
+    <button class="back" onclick="home()">← Volver</button>
+    <h2>🎨 Tu rincón de dibujo</h2>
+    <p>Dibujá con el dedo. ¡Podés inventar cualquier cosa!</p>
+    <div class="colors" id="colors">
+      <button class="color" style="background:#25234a" data-color="#25234a" aria-label="Negro"></button>
+      <button class="color" style="background:#ff5b6e" data-color="#ff5b6e" aria-label="Rojo"></button>
+      <button class="color" style="background:#3485ff" data-color="#3485ff" aria-label="Azul"></button>
+      <button class="color" style="background:#20b879" data-color="#20b879" aria-label="Verde"></button>
+      <button class="color" style="background:#ffb52e" data-color="#ffb52e" aria-label="Naranja"></button>
+      <button class="color" style="background:#a45bdf" data-color="#a45bdf" aria-label="Violeta"></button>
+      <button class="color" style="background:#ff83c0" data-color="#ff83c0" aria-label="Rosa"></button>
+    </div>
+    <canvas id="paint" width="900" height="500" aria-label="Área para dibujar"></canvas>
+    <button class="action" onclick="clearPaint()">Borrar dibujo</button>
+  </section>
+
+  <section id="story" class="panel">
+    <button class="back" onclick="home()">← Volver</button>
+    <h2>📚 La estrella que perdió su brillo</h2>
+    <p>Una noche, una estrellita llamada Luma descubrió que su luz era muy suave. Se puso triste y bajó a conversar con una luciérnaga.</p>
+    <p>—No todos brillamos de la misma manera —le dijo la luciérnaga—. Yo ilumino poquito, pero puedo ayudar a otros a encontrar el camino.</p>
+    <p>Luma decidió acompañar a los viajeros del cielo. Y cuando ayudó a la primera nube a encontrar su camino, su luz volvió a brillar.</p>
+    <p><strong>Fin. ✨</strong></p>
+  </section>
+
+  <section id="medals" class="panel">
+    <button class="back" onclick="home()">← Volver</button>
+    <h2>🏅 Tus medallas</h2>
+    <p>¡Cada vez que acertás o jugás, ganás una medalla!</p>
+    <p class="fact">⭐ Medallas conseguidas: <strong id="medalCount">0</strong></p>
+    <p class="small">Las medallas quedan guardadas solamente en este dispositivo.</p>
+  </section>
+</main>
+<footer>🌟 Mundo Kids · Jugá, aprendé y cuidá tu imaginación.</footer>
+<script>
+let medals=0, secret=3, riddleIndex=0, color='#25234a';
+function show(id){document.getElementById('home').style.display='none';document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='game')newNumber();if(id==='quiz')loadRiddle();}
+function home(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById('home').style.display='grid';}
+function award(){medals++;document.getElementById('medalCount').textContent=medals;}
+function newNumber(){secret=Math.floor(Math.random()*5)+1;let box=document.getElementById('numberChoices');box.innerHTML='';for(let n=1;n<=5;n++){let b=document.createElement('button');b.className='choice';b.textContent='Número '+n;b.onclick=()=>{let out=document.getElementById('gameResult');if(n===secret){out.textContent='¡Correcto! 🎉 ¡Ganaste una medalla!';award();}else{out.textContent='¡Casi! Probá con otro número.';}};box.appendChild(b);}document.getElementById('gameResult').textContent='';}
+const riddles=[
+ {q:'Tengo agujas y no sé coser. ¿Qué soy?',a:['Un reloj','Un erizo','Un árbol'],c:0},
+ {q:'Cuanto más seco, más mojo. ¿Qué soy?',a:['El sol','La toalla','El viento'],c:1},
+ {q:'Tengo páginas, pero no soy una página web. ¿Qué soy?',a:['Un libro','Una pelota','Un zapato'],c:0},
+ {q:'Salgo de noche y duermo de día. ¿Quién soy?',a:['Una mariposa','Un búho','Un pez'],c:1},
+ {q:'¿Qué tiene dientes pero no come?',a:['Un peine','Un león','Una nube'],c:0}
+];
+function loadRiddle(){let r=riddles[riddleIndex%riddles.length];document.getElementById('riddle').textContent=r.q;let box=document.getElementById('answers');box.innerHTML='';r.a.forEach((a,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=a;b.onclick=()=>{let out=document.getElementById('quizResult');if(i===r.c){out.textContent='¡Muy bien! 🏆';award();}else out.textContent='¡Buen intento! Probá otra respuesta.';};box.appendChild(b);});document.getElementById('quizResult').textContent='';}
+function nextRiddle(){riddleIndex++;loadRiddle();}
+const canvas=document.getElementById('paint'),ctx=canvas.getContext('2d');let drawing=false;
+function pos(e){let r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);let p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;let p=pos(e);ctx.strokeStyle=color;ctx.lineWidth=9;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineTo(p.x,p.y);ctx.stroke();});
+canvas.addEventListener('pointerup',()=>drawing=false);canvas.addEventListener('pointercancel',()=>drawing=false);
+document.querySelectorAll('.color').forEach(b=>b.addEventListener('click',()=>color=b.dataset.color));
+function clearPaint(){ctx.clearRect(0,0,canvas.width,canvas.height);}
+</script>
+</body>
+</html>
